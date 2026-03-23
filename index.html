@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Packing Visualization</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <h1>3D装箱可视化</h1>
+    <div class="container">
+        <div class="controls">
+            <h2>设置</h2>
+            <div class="control-group">
+                <h3>箱子尺寸</h3>
+                <div class="control-group-grid">
+                    <label for="box-length">长:</label>
+                    <input type="number" id="box-length" value="10">
+                    <label for="box-width">宽:</label>
+                    <input type="number" id="box-width" value="10">
+                    <label for="box-height">高:</label>
+                    <input type="number" id="box-height" value="10">
+                </div>
+            </div>
+            <div class="control-group">
+                <h3>商品</h3>
+                <div id="items" class="item-list">
+                    <div class="item">
+                        <label>长:</label>
+                        <input type="number" class="item-length" value="2">
+                        <label>宽:</label>
+                        <input type="number" class="item-width" value="2">
+                        <label>高:</label>
+                        <input type="number" class="item-height" value="2">
+                        <label>数量:</label>
+                        <input type="number" class="item-quantity" value="5">
+                        <div class="item-actions">
+                            <button class="remove-item">移除</button>
+                        </div>
+                    </div>
+                </div>
+                <button id="add-item" class="add-item-btn">添加商品</button>
+            </div>
+
+            <div class="control-group">
+                <h3>耗材尺寸</h3>
+                <div id="consumables" class="item-list">
+                    <div class="item">
+                        <label>长:</label>
+                        <input type="number" class="item-length" value="1">
+                        <label>宽:</label>
+                        <input type="number" class="item-width" value="1">
+                        <label>高:</label>
+                        <input type="number" class="item-height" value="1">
+                        <label>数量:</label>
+                        <input type="number" class="item-quantity" value="10">
+                        <div class="item-actions">
+                            <button class="remove-item">移除</button>
+                        </div>
+                    </div>
+                </div>
+                <button id="add-consumable" class="add-item-btn">添加耗材</button>
+            </div>
+
+            <div class="button-group">
+                <button id="pack-button">开始装箱</button>
+                <button id="clear-button">清空</button>
+            </div>
+        </div>
+        <div id="visualization"></div>
+    </div>
+    <script src="main.js"></script>
+    <div id="toast-container"></div>
+</body>
+</html>
