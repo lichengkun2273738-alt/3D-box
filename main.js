@@ -1,5 +1,5 @@
 class Item {
-    constructor(width, height, depth, isConsumable = false) {
+    constructor(width, height, depth, isConsumable = false, originalIndex = -1) {
         this.width = width;
         this.height = height;
         this.depth = depth;
@@ -8,6 +8,8 @@ class Item {
         this.z = 0;
         this.rotation = 0;
         this.isConsumable = isConsumable;
+        this.originalIndex = originalIndex; // To identify which item it was
+        this.volume = width * height * depth;
     }
 
     getRotations() {
@@ -38,11 +40,10 @@ class Packer {
         this.unpackedItems = [];
     }
 
-    addItem(item) {
-        this.items.push(item);
-    }
-
     pack() {
+        // Sort items by volume (descending) before packing
+        this.items.sort((a, b) => b.volume - a.volume);
+
         this.bin.items = [];
         this.unpackedItems = [];
         const spaces = [new Space(0, 0, 0, this.bin.width, this.bin.height, this.bin.depth)];
@@ -62,10 +63,8 @@ class Packer {
                         item.z = space.z;
                         this.bin.items.push(item);
 
-                        // Remove the used space
+                        // Remove the used space and create new, non-overlapping spaces
                         spaces.splice(i, 1);
-
-                        // Add new spaces (non-overlapping)
                         const itemW = item.width;
                         const itemH = item.height;
                         const itemD = item.depth;
@@ -115,7 +114,10 @@ class Packer {
             }
 
             if (!packed) {
+                // If an item can't be packed, add it to the unpacked list and stop.
                 this.unpackedItems.push(item);
+                // We can choose to stop here to give a more immediate error for the first item that fails
+                // For now, we continue to see how many in total fail.
             }
         }
     }
@@ -247,6 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const packer = new Packer(bin);
         const errors = [];
         let totalItemsVolume = 0;
+        let allItems = [];
 
         // Process regular items
         const itemElements = document.querySelectorAll('#items .item');
@@ -268,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             for (let i = 0; i < quantity; i++) {
-                packer.addItem(new Item(length, width, height, false));
+                allItems.push(new Item(length, width, height, false, index + 1));
             }
         });
 
@@ -292,7 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             for (let i = 0; i < quantity; i++) {
-                packer.addItem(new Item(length, width, height, true));
+                allItems.push(new Item(length, width, height, true, index + 1));
             }
         });
 
@@ -308,6 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        packer.items = allItems;
         packer.pack();
 
         visualization.clear();
@@ -315,8 +319,10 @@ document.addEventListener('DOMContentLoaded', () => {
         visualization.drawItems(bin.items, bin);
 
         if (packer.unpackedItems.length > 0) {
-            const unpackedCount = packer.unpackedItems.length;
-            showToast(`装箱失败: ${unpackedCount}个物品因空间不足无法放入。`, 'error');
+            const firstUnpacked = packer.unpackedItems[0];
+            const itemType = firstUnpacked.isConsumable ? '耗材' : '商品';
+            const itemIdentifier = `#${firstUnpacked.originalIndex}`;
+            showToast(`装箱失败: ${itemType} ${itemIdentifier} (尺寸: ${firstUnpacked.width}x${firstUnpacked.height}x${firstUnpacked.depth}) 因空间不足无法放入。`, 'error');
         } else {
             showToast('装箱成功！所有物品均已放入。', 'success');
         }
