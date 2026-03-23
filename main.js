@@ -65,15 +65,44 @@ class Packer {
                         // Remove the used space
                         spaces.splice(i, 1);
 
-                        // Add new spaces
-                        if (space.height > item.height) {
-                            spaces.push(new Space(space.x, space.y + item.height, space.z, space.width, space.height - item.height, space.depth));
+                        // Add new spaces (non-overlapping)
+                        const itemW = item.width;
+                        const itemH = item.height;
+                        const itemD = item.depth;
+
+                        const spaceFront = new Space(
+                            space.x,
+                            space.y,
+                            space.z + itemD,
+                            space.width,
+                            space.height,
+                            space.depth - itemD
+                        );
+                        const spaceAbove = new Space(
+                            space.x,
+                            space.y + itemH,
+                            space.z,
+                            space.width,
+                            space.height - itemH,
+                            itemD
+                        );
+                        const spaceRight = new Space(
+                            space.x + itemW,
+                            space.y,
+                            space.z,
+                            space.width - itemW,
+                            itemH,
+                            itemD
+                        );
+
+                        if (spaceFront.width > 0 && spaceFront.height > 0 && spaceFront.depth > 0) {
+                            spaces.push(spaceFront);
                         }
-                        if (space.width > item.width) {
-                            spaces.push(new Space(space.x + item.width, space.y, space.z, space.width - item.width, item.height, space.depth));
+                        if (spaceAbove.width > 0 && spaceAbove.height > 0 && spaceAbove.depth > 0) {
+                            spaces.push(spaceAbove);
                         }
-                        if (space.depth > item.depth) {
-                            spaces.push(new Space(space.x, space.y, space.z + item.depth, item.width, item.height, space.depth - item.depth));
+                        if (spaceRight.width > 0 && spaceRight.height > 0 && spaceRight.depth > 0) {
+                            spaces.push(spaceRight);
                         }
 
                         packed = true;
@@ -285,7 +314,12 @@ document.addEventListener('DOMContentLoaded', () => {
         visualization.drawBin(bin);
         visualization.drawItems(bin.items, bin);
 
-        showToast('装箱成功！', 'success');
+        if (packer.unpackedItems.length > 0) {
+            const unpackedCount = packer.unpackedItems.length;
+            showToast(`装箱失败: ${unpackedCount}个物品因空间不足无法放入。`, 'error');
+        } else {
+            showToast('装箱成功！所有物品均已放入。', 'success');
+        }
     });
 
     const addItemButton = document.getElementById('add-item');
